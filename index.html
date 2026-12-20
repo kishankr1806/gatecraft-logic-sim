@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GateCraft — Digital Logic IDE</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%231c1d21'/%3E%3Crect x='7' y='7' width='18' height='18' rx='4' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="ide">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <h1 class="title">GateCraft</h1>
+        <span class="tag">Logic Studio</span>
+      </div>
+
+      <div class="center-bar" role="group" aria-label="Simulation controls">
+        <button type="button" id="play-btn" class="pill-btn run">Pause</button>
+        <button type="button" id="step-btn" class="pill-btn">Step +1</button>
+        <label class="speed-pill">
+          <span>Speed</span>
+          <input type="range" id="speed-slider" min="1" max="10" value="4" />
+          <output id="speed-val">4 Hz</output>
+        </label>
+        <span id="tick-badge" class="tick-pill">Tick 0</span>
+      </div>
+
+      <div class="right-bar">
+        <button type="button" id="undo-btn" class="pill-btn" title="Undo (Ctrl+Z)" disabled>Undo</button>
+        <button type="button" id="redo-btn" class="pill-btn" title="Redo (Ctrl+Y)" disabled>Redo</button>
+        <span class="divider" aria-hidden="true"></span>
+        <button type="button" id="preset-sr-btn" class="pill-btn">SR-Latch</button>
+        <button type="button" id="preset-ha-btn" class="pill-btn">Half Adder</button>
+        <button type="button" id="export-btn" class="pill-btn">Export</button>
+        <button type="button" id="import-btn" class="pill-btn">Import</button>
+        <input type="file" id="import-file" accept=".json,application/json" hidden />
+        <button type="button" id="clear-btn" class="pill-btn danger">Clear</button>
+      </div>
+    </header>
+
+    <div class="workspace" id="workspace">
+      <aside class="pane left-pane" id="left-pane" aria-label="Component palette">
+        <div class="pane-header">
+          <span class="pane-tab active">Components</span>
+        </div>
+        <div class="pane-body palette-body">
+          <p class="section-title">Sources</p>
+          <button type="button" class="pal-btn" data-add="INPUT">Toggle Input</button>
+          <button type="button" class="pal-btn" data-add="CLOCK">Clock Pulse</button>
+
+          <p class="section-title">Logic Gates</p>
+          <button type="button" class="pal-btn" data-add="AND">AND Gate</button>
+          <button type="button" class="pal-btn" data-add="OR">OR Gate</button>
+          <button type="button" class="pal-btn" data-add="NOT">NOT Gate</button>
+          <button type="button" class="pal-btn" data-add="XOR">XOR Gate</button>
+          <button type="button" class="pal-btn" data-add="NOR">NOR Gate</button>
+
+          <p class="section-title">Output</p>
+          <button type="button" class="pal-btn" data-add="LED">LED Output</button>
+
+          <div class="help-card">
+            <p><strong>Wire:</strong> Click output pin (right) → input pin (left)</p>
+            <p><strong>Delete wire:</strong> Click any wire</p>
+            <p><strong>Undo / Redo:</strong> Ctrl+Z / Ctrl+Y</p>
+            <p><strong>Cancel wire:</strong> Esc</p>
+          </div>
+        </div>
+      </aside>
+
+      <div id="v-resizer" class="splitter vertical" role="separator" aria-orientation="vertical" aria-label="Resize sidebar"></div>
+
+      <div class="right-col">
+        <section class="pane board-pane" aria-label="Circuit grid workspace">
+          <div class="pane-header">
+            <span class="pane-tab active">Circuit Board</span>
+            <span id="status-msg" class="status-text" role="status" aria-live="polite">Ready</span>
+            <span id="graph-stats" class="mono muted">0 nodes · 0 wires</span>
+          </div>
+          <div id="board" class="board" tabindex="0">
+            <svg id="wire-layer" class="wire-layer" aria-hidden="true"></svg>
+            <div id="node-layer" class="node-layer"></div>
+          </div>
+        </section>
+
+        <div id="h-resizer" class="splitter horizontal" role="separator" aria-orientation="horizontal" aria-label="Resize timing diagram"></div>
+
+        <section class="pane timing-pane" id="timing-pane" aria-label="Live timing diagram">
+          <div class="pane-header">
+            <span class="pane-tab active">Timing Diagram</span>
+            <span class="mono muted">All nodes · Last 40 ticks · HIGH = 1 / LOW = 0</span>
+          </div>
+          <div class="timing-scroll">
+            <canvas id="timing-canvas"></canvas>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js" defer></script>
+</body>
+</html>
